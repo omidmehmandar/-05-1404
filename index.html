@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پوشش‌های بیمه تکمیل درمان</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    font-family: 'Vazirmatn', sans-serif;
+    background: #0f1923;
+    color: #e8edf2;
+    min-height: 100vh;
+    padding: 30px 20px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #1a6b8a, #0e4d6b);
+    color: #7dd3f0;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #f0f6fb;
+    margin-bottom: 8px;
+  }
+
+  header p {
+    font-size: 14px;
+    color: #6b8a9e;
+  }
+
+  .search-box {
+    position: relative;
+    margin-bottom: 28px;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 18px 56px 18px 24px;
+    background: #1c2b38;
+    border: 2px solid #2a3d4f;
+    border-radius: 14px;
+    color: #e8edf2;
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-box input:focus {
+    border-color: #1a8fc1;
+    box-shadow: 0 0 0 4px rgba(26,143,193,0.12);
+  }
+
+  .search-box input::placeholder { color: #4a6477; }
+
+  .search-icon {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #4a6477;
+    font-size: 20px;
+    pointer-events: none;
+  }
+
+  .stats {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    background: #1c2b38;
+    border: 1px solid #2a3d4f;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: #7dd3f0;
+    font-weight: 500;
+  }
+
+  .stat-chip span { color: #6b8a9e; font-weight: 400; margin-right: 4px; }
+
+  .results-count {
+    font-size: 13px;
+    color: #4a6477;
+    margin-bottom: 16px;
+    padding-right: 4px;
+  }
+
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card {
+    background: #1c2b38;
+    border: 1px solid #2a3d4f;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.15s;
+    cursor: pointer;
+  }
+
+  .card:hover {
+    border-color: #1a6b8a;
+    transform: translateY(-1px);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+  }
+
+  .card-num {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, #1a6b8a, #0e3d54);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #7dd3f0;
+    flex-shrink: 0;
+  }
+
+  .card-title-wrap { flex: 1; }
+
+  .card-type {
+    font-size: 11px;
+    color: #4a6477;
+    margin-bottom: 2px;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #e8edf2;
+  }
+
+  .card-limit {
+    text-align: left;
+  }
+
+  .limit-label {
+    font-size: 11px;
+    color: #4a6477;
+    margin-bottom: 2px;
+    text-align: left;
+  }
+
+  .limit-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: #34d399;
+    direction: ltr;
+    text-align: left;
+  }
+
+  .limit-value.unlimited {
+    color: #f59e0b;
+    font-size: 13px;
+  }
+
+  .card-body {
+    display: none;
+    padding: 0 22px 20px 22px;
+    border-top: 1px solid #2a3d4f;
+    margin-top: 0;
+  }
+
+  .card-body p {
+    font-size: 13px;
+    color: #8aacbe;
+    line-height: 2;
+    padding-top: 16px;
+  }
+
+  .card.open .card-body { display: block; }
+
+  .toggle-arrow {
+    color: #2a3d4f;
+    font-size: 18px;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .card.open .toggle-arrow { transform: rotate(180deg); color: #1a8fc1; }
+
+  mark {
+    background: rgba(26,143,193,0.25);
+    color: #7dd3f0;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 60px 20px;
+    color: #4a6477;
+  }
+
+  .no-results .icon { font-size: 40px; margin-bottom: 12px; }
+  .no-results h3 { font-size: 16px; margin-bottom: 6px; color: #6b8a9e; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">سال ۱۴۰۴ – ۱۴۰۵</div>
+    <h1>بیمه تکمیل درمان</h1>
+    <p>جستجو در پوشش‌ها و سقف تعهدات بیمه‌نامه گروهی</p>
+  </header>
+
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="جستجو کنید... مثلاً: دندانپزشکی، زایمان، عینک، MRI" oninput="doSearch()">
+  </div>
+
+  <div class="stats">
+    <div class="stat-chip"><span>مجموع بندها:</span> ۱۳ بند</div>
+    <div class="stat-chip"><span>ارائه رسید کارتخوان برای:</span> دندانپزشکی، عینک، فیزیوتراپی</div>
+  </div>
+
+  <div class="results-count" id="resultsCount">نمایش همه ۱۳ پوشش</div>
+  <div class="cards" id="cardContainer"></div>
+</div>
+
+<script>
+const data = [
+  {
+    num: 1,
+    type: "بستری و جراحی",
+    title: "بستری و جراحی عمومی",
+    limit: "9,999,999,999",
+    unlimited: true,
+    desc: `جبران هزینه‌های بستری، جراحی و Day Care در بیمارستان یا مراکز جراحی محدود.\n\nشامل: هزینه همراه بیمار زیر ۱۰ سال یا بالای ۷۰ سال، اتاق ایزوله، اتاق خصوصی با تجویز پزشک، جراحی فک و صورت (درمانی)، دستگاه فتوتراپی نوزادان در منزل، پروتز مصرفی حین عمل، قوز قرنیه.\n\nبیماری‌های خاص: MS، دیابت، هپاتیت، تالاسمی، هموفیلی، نارسایی کلیه، دیالیز، صرع، آلزایمر، پارکینسون، تست خواب.`
+  },
+  {
+    num: 2,
+    type: "جراحی تخصصی",
+    title: "جراحی تخصصی و سرطان",
+    limit: "9,999,999,999",
+    unlimited: true,
+    desc: `شیمی‌درمانی (بستری و سرپایی)، رادیوتراپی، تزریق سلول‌های بنیادی، اعمال جراحی سرطان، قلب، مغز و اعصاب مرکزی، نخاع، بلوک‌های عصبی، دیسک و ستون فقرات، جراحی دیسک لیزری و رادیوفرکوئنسی، گامانایف.\n\nپیوند: ریه، کبد، کلیه، مغز استخوان، پوست/گرافت پوستی.\n\nآنژیوپلاستی عروق کرونر و عروق داخل مغز.`
+  },
+  {
+    num: 3,
+    type: "مامایی",
+    title: "زایمان",
+    limit: "120,000,000",
+    desc: "جبران هزینه زایمان اعم از طبیعی و سزارین."
+  },
+  {
+    num: 4,
+    type: "ناباروری",
+    title: "نازایی و ناباروری",
+    limit: "120,000,000",
+    desc: "جبران هزینه درمان ناباروری و نازایی شامل اعمال جراحی مرتبط، IUI، ZIFT، GIFT، میکرواینجکشن، IVF، ICSI، ITSC، لنفوسیت‌تراپی و داروهای مرتبط (مازاد بر تعهدات زایمان)."
+  },
+  {
+    num: 5,
+    type: "پاراکلینیک",
+    title: "پاراکلینیک، آزمایش، فیزیوتراپی و غربالگری",
+    limit: "300,000,000",
+    desc: `تصویربرداری: رادیوگرافی، آنژیوگرافی، سونوگرافی، ماموگرافی، CT Scan، MRI، پزشکی هسته‌ای، دانسیتومتری.\n\nقلب: ECG، اکوکاردیوگرافی، هولتر مانیتورینگ، تست ورزش، آنالیز پیس‌میکر، EECP، تیلت تست.\n\nآزمایشگاه: HPV Typing، پاتولوژی، ژنتیک، ECL، تست‌های آلرژیک، Anti CCP، Anti TPO.\n\nغربالگری جنین: MARKER، DOUBLE، QUADRUPLE، آمنیوسنتز، سونوگرافی چندبعدی.\n\nفیزیوتراپی: PT، کایروپراکتیک، گفتاردرمانی، کاردرمانی، رفتاردرمانی، اوتیسم، شاک‌ویو، TDCS، TMS.\n\nچشم: اپتومتری، پریمتری، بیومتری، پنتاکم، فوندوسکوپی، تزریق آواستین.\n\nسایر: PRP، اوزون‌تراپی، طب سوزنی، حجامت، نوروفیدبک، بیوفیدبک، EMG، EEG.`
+  },
+  {
+    num: 6,
+    type: "سرپایی",
+    title: "دارو، ویزیت و خدمات اورژانس",
+    limit: "150,000,000",
+    desc: `ویزیت: عمومی، متخصص، فوق‌تخصص، کارشناس پروانه‌دار، کارشناس تغذیه، ماما، مشاوره پزشکی.\n\nدارو: داروهای آزاد، نسخه‌های آزاد، داروهای خارجی، مکمل، هورمون رشد، گیاهی، ترکیبی، پوستی (به جز موارد زیبایی).\n\nتبصره: داروهای ایرانی خارج تعهد بیمه پایه با ۱۰٪ فرانشیز. داروهای خارجی با تجویز متخصص و ۱۰٪ فرانشیز.`
+  },
+  {
+    num: 7,
+    type: "دندانپزشکی",
+    title: "دندانپزشکی",
+    limit: "200,000,000",
+    desc: "جبران هزینه‌های دندانپزشکی سرپایی و بستری، جراحی لثه، ایمپلنت، ارتودنسی، دندان مصنوعی (با تعرفه ۱.۵ برابر).\n\n⚠️ ارائه رسید کارتخوان الزامی است."
+  },
+  {
+    num: 8,
+    type: "چشم‌پزشکی",
+    title: "عینک و لنز طبی",
+    limit: "35,000,000",
+    desc: "جبران هزینه خرید عینک طبی یا لنز تماسی طبی با تجویز چشم‌پزشک یا اپتومتریست.\n\n⚠️ ارائه رسید کارتخوان الزامی است."
+  },
+  {
+    num: 9,
+    type: "چشم‌پزشکی",
+    title: "رفع عیوب انکساری چشم (لیزیک)",
+    limit: "150,000,000",
+    desc: "جراحی رفع عیوب انکساری در صورتی که نزدیک‌بینی، دوربینی، آستیگمات یا مجموع قدرمطلق نقص بینایی هر چشم ۳ دیوپتر یا بیشتر باشد.\n\nشامل: لیزیک، لازک، فمتولیزیک، فمتواستایل، رینگ‌گذاری قرنیه و کلیه روش‌های رفع عیوب انکساری."
+  },
+  {
+    num: 10,
+    type: "سرپایی",
+    title: "اعمال مجاز سرپایی",
+    limit: "300,000,000",
+    desc: "شکستگی و دررفتگی، گچ‌گیری، ختنه، بخیه، کشیدن بخیه، کرایوتراپی، اکسیزیون لیپوم، بیوپسی، تخلیه کیست، لیزردرمانی، تخلیه آبسه، واکسن، کشیدن ناخن، خارج کردن جسم خارجی، برداشتن زگیل و میخچه، پاپ اسمیر، شالازیون و ناخنک چشم، رادیوفرکانسی، SMART PLUG، پانسمان سوختگی و سایر اعمال مطابق کتاب ارزش‌گذاری نسبی."
+  },
+  {
+    num: 11,
+    type: "توانبخشی",
+    title: "اروتز، لوازم ارتوپدی و تجهیزات پزشکی",
+    limit: "50,000,000",
+    desc: "با تجویز پزشک معالج: مچ‌بند، زانوبند، آرنج‌بند، کفش طبی، جوراب واریس، گردن‌بند طبی، کمربند طبی، کفی طبی، صندلی طبی، بریس، توالت فرنگی، آویز دست، بالش طبی، میلواکی، دمپایی زیر گچ، عصا، ویلچر، واکر، کپسول اکسیژن، تشک موّاج و سایر لوازم ارتوپدی."
+  },
+  {
+    num: 12,
+    type: "اورژانس",
+    title: "آمبولانس داخل شهر",
+    limit: "9,999,999,999",
+    unlimited: true,
+    desc: "هزینه آمبولانس و سایر فوریت‌های پزشکی مشروط به بستری‌شدن بیمه‌شده در مراکز درمانی یا انتقال بیمار بستری به سایر مراکز تشخیصی-درمانی طبق دستور پزشک معالج.\n\n(از محل تعهدات بستری)"
+  },
+  {
+    num: 13,
+    type: "اورژانس",
+    title: "آمبولانس خارج شهر",
+    limit: "9,999,999,999",
+    unlimited: true,
+    desc: "هزینه آمبولانس و سایر فوریت‌های پزشکی مشروط به بستری‌شدن بیمه‌شده در مراکز درمانی یا انتقال بیمار بستری به سایر مراکز تشخیصی-درمانی طبق دستور پزشک معالج.\n\n(از محل تعهدات بستری)"
+  }
+];
+
+function highlight(text, q) {
+  if (!q) return text;
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(new RegExp(escaped, 'gi'), m => `<mark>${m}</mark>`);
+}
+
+function formatRial(str) {
+  return str + ' ریال';
+}
+
+function renderCards(filtered, query) {
+  const container = document.getElementById('cardContainer');
+  const countEl = document.getElementById('resultsCount');
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="no-results"><div class="icon">🔎</div><h3>موردی یافت نشد</h3><p>عبارت دیگری جستجو کنید</p></div>`;
+    countEl.textContent = 'نتیجه‌ای یافت نشد';
+    return;
+  }
+
+  countEl.textContent = `نمایش ${filtered.length} پوشش از ۱۳ پوشش`;
+
+  container.innerHTML = filtered.map(item => {
+    const tTitle = highlight(item.title, query);
+    const tType = highlight(item.type, query);
+    const tDesc = highlight(item.desc.replace(/\n/g, '<br>'), query);
+    const limitDisplay = item.unlimited
+      ? `<span class="limit-value unlimited">نامحدود (بستری)</span>`
+      : `<span class="limit-value">${formatRial(item.limit)}</span>`;
+
+    return `
+    <div class="card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-num">${item.num}</div>
+        <div class="card-title-wrap">
+          <div class="card-type">${tType}</div>
+          <div class="card-title">${tTitle}</div>
+        </div>
+        <div class="card-limit">
+          <div class="limit-label">سقف تعهد</div>
+          ${limitDisplay}
+        </div>
+        <div class="toggle-arrow">▼</div>
+      </div>
+      <div class="card-body">
+        <p>${tDesc}</p>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCard(el) {
+  el.classList.toggle('open');
+}
+
+function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) {
+    renderCards(data, '');
+    return;
+  }
+  const lower = q.toLowerCase();
+  const filtered = data.filter(item =>
+    item.title.toLowerCase().includes(lower) ||
+    item.type.toLowerCase().includes(lower) ||
+    item.desc.toLowerCase().includes(lower)
+  );
+  renderCards(filtered, q);
+}
+
+renderCards(data, '');
+</script>
+</body>
+</html>
